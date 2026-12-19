@@ -1,0 +1,44 @@
+name: Quizora checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: local-test-only
+          MYSQL_DATABASE: quizora_test
+          MYSQL_USER: quizora_test
+          MYSQL_PASSWORD: temporary-db-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: quizora_test
+      DB_USER: quizora_test
+      DB_PASSWORD: temporary-db-password
+      ADMIN_EMAIL: teacher@example.test
+      ADMIN_PASSWORD: temporary-test-password
+      PORT: 3000
+      HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node backend/src/admin.js
+          node backend/src/server.js &
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/ > /dev/null
+          node backend/test/mobile.js

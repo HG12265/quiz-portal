@@ -1,0 +1,6 @@
+{
+ "name":"quizora","private":true,"type":"module","workspaces":["frontend","backend"],
+ "scripts":{"build":"npm run build -w frontend","start":"node --env-file=.env backend/src/server.js","test":"node --test backend/test/core.test.js","admin":"node --env-file=.env backend/src/admin.js"},
+ "devDependencies":{"playwright":"^1.56.1"}, "engines":{"node":">=22.14"}
+}
+
